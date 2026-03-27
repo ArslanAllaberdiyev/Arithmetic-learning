@@ -3,63 +3,74 @@
 <head>
   <link rel="stylesheet" type="text/css" href="style.css">
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mental Arifmetika</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+  <title>Arithmetic Engine | Arslan</title>
 </head>
 <body>
-  <div class="sidebar-toggle" id="sidebarToggle">
-    <div class="bar"></div>
-    <div class="bar"></div>
-    <div class="bar"></div>
-  </div>  
+
   <div class="sidebar" id="sidebar">
     <div class="sidebar-content">
-      <span class="sidebar-name">Arslan Allaberdiýew</span>
-      <span class="sidebar-email">allaberdiyew077@gmail.com</span>
+      <span class="sidebar-name">Arslan A.</span>
+      <div class="level-badge" id="rankDisplay">NOVICE</div>
+      
+      <div class="xp-container">
+        <div class="xp-bar" id="xpBarInner"></div>
+      </div>
+      <div class="xp-text">
+        <span id="currentXpDisplay">0</span> / <span id="nextRankXp">2500</span> XP
+      </div>
+
+      <div class="lang-selector">
+        <button onclick="setLanguage('en')" class="lang-btn active-lang" id="btn-en">EN</button>
+        <button onclick="setLanguage('zh')" class="lang-btn" id="btn-zh">中文</button>
+      </div>
     </div>
-    <span class="sidebar-text"><b>Mental Arifmetika </b>- aň hasaplaýyş sistemasyny ösdürmek üçin ýörite döredilen programma bolup, bu ýerde sanlary yzygiderlikde goşup hasaplamak arkaly ýerine ýetirilýär.</span>
-  </div>  <div class="girish_menu">
-    <img src="logo.png">
-    <span class="BG_text">Mental Arifmetika</span>
-    <span class="Ment_text">Arslan Allaberdiýew</span>
-    <button class="next_btn">Dowam et</button>
-  </div>  <div class="duzetme">
+    
+    <div class="sidebar-text">
+      <b style="color: #00f2fe;" data-i18n="system_status">[ SYSTEM STATUS ]
+      </b><br><br>
+      <span data-i18n="high_score">High Score</span>: <span id="highScoreDisplay">0</span><br>
+      <span data-i18n="accuracy">Accuracy</span>: <span id="accuracyDisplay">0</span>%<br>
+      <span data-i18n="streak">Daily Streak</span>: <span id="streakDisplay">0</span><br><br>
+      <i style="font-size: 11px; color: #64748b;">Arithmetic Engine V1.5</i>
+    </div>
+  </div>
+
+  <div class="menu-wrapper" id="sidebarToggle">
+    <div class="hamburger"><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="girish_menu activeGirish">
+    <img src="logo.png" class="logo-img" alt="Logo">
+    <span class="BG_text" data-i18n="title">ARITHMETIC ENGINE</span>
+    <span class="Ment_text" data-i18n="subtitle">LOGIC AND SPEED TRAINER</span>
+    <button class="next_btn" data-i18n="initialize">INITIALIZE</button>
+  </div>
+
+  <div class="duzetme">
     <div class="duzedish">
-      <div class="belgisi">
-        <span>Belgi sany:</span>
-        <input type="number" class="userBelgi" value="1" placeholder="San" required>
-      </div>
-      <div class="wagty">
-        <span>San arawagty:</span>
-        <input type="number" class="userWagty" value="1" placeholder="San">
-      </div>
-      <div class="mukdary">
-        <span>San möçberi:</span>
-        <input type="number" class="userMukdary" value="10" placeholder="San">
-      </div>
-      <button class="next_btn">Başla</button>
+      <div class="config-item"><span data-i18n="digits">DIGITS</span>: <input type="number" class="userBelgi" value="1"></div>
+      <div class="config-item"><span data-i18n="interval">INTERVAL</span>: <input type="number" class="userWagty" value="1" step="0.1"></div>
+      <div class="config-item"><span data-i18n="quantity">QUANTITY</span>: <input type="number" class="userMukdary" value="10"></div>
+      <button class="next_btn start-btn" data-i18n="execute">EXECUTE</button>
     </div>
-  </div>  <div class="oyun">
-    <div class="oyun_san">
-      <!-- Numbers appear here -->
-    </div>
-  </div>  <div class="netije_box">
+  </div>
+
+  <div class="oyun"></div>
+
+  <div class="netije_box">
     <div class="netije">
-      <div class="dogry_netijamiz">
-        <span>Synag tamamlandy</span>
-      </div>
+      <div class="dogry_netijamiz" data-i18n="test_complete">TEST COMPLETE</div>
       <div class="netije_giriz">
-        <span>Netijäňizi giriziň:</span>
-        <input type="number" class="netije_input">
+        <span data-i18n="input_res">INPUT RESULT:</span>
+        <input type="number" class="netije_input" placeholder="Answer here...">
       </div>
-      <div class="dogry_netije">
-        <!-- Correct result will appear here -->
-      </div>
-      <div class="netije_barla">
-        <button class="btnAct">Netijäni görkez!</button>
-      </div>
-      <button onclick="reset()" class="reset">Täzeden başla</button>
+      <div class="dogry_netije"></div>
+      <div class="netije_barla"><button class="btnAct" data-i18n="verify">VERIFY</button></div>
+      <button onclick="resetGame()" class="reset" data-i18n="reboot">REBOOT SYSTEM</button>
     </div>
-  </div>  <script type="text/javascript" src="script.js"></script>
+  </div>
+
+  <script type="text/javascript" src="script.js"></script>
 </body>
 </html>
