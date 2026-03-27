@@ -1,159 +1,118 @@
-let girish_menu = document.querySelector('.girish_menu');
-let duzetme_menu = document.querySelector('.duzetme');
-let oyun_menu = document.querySelector('.oyun');
-let netije_box = document.querySelector('.netije_box');
-let start_btn = duzetme_menu.querySelector('.next_btn');
-let next_btn = girish_menu.querySelector('.next_btn');
-let body = document.body;
-const sidebarToggle = document.getElementById('sidebarToggle');
-const sidebar = document.getElementById('sidebar');
+const translations = {
+    en: { title: "ARITHMETIC ENGINE", subtitle: "LOGIC AND SPEED TRAINER", initialize: "INITIALIZE", execute: "EXECUTE", digits: "DIGITS", interval: "INTERVAL", quantity: "QUANTITY", system_status: "[ SYSTEM STATUS ]", high_score: "High Score", accuracy: "Accuracy", streak: "Daily Streak", input_res: "INPUT RESULT:", verify: "VERIFY", reboot: "REBOOT SYSTEM", test_complete: "TEST COMPLETE", placeholder: "ENTER A NUMBER!", success: "SUCCESS", error: "ERROR" },
+    zh: { title: "心算引擎", subtitle: "逻辑与速度训练", initialize: "初始化", execute: "开始执行", digits: "位数", interval: "间隔", quantity: "数量", system_status: "[ 系统状态 ]", high_score: "最高分", accuracy: "准确率", streak: "连续天数", input_res: "输入结果:", verify: "验证答案", reboot: "重启系统", test_complete: "测试完成", placeholder: "请输入数字!", success: "成功", error: "错误" }
+};
 
-let timeCount;
-let dogry_jogap = 0;
-let nacenji_sorag = 0;
+const RANKS = [
+    { name: "NOVICE", minXp: 0, color: "#00f2fe" },
+    { name: "APPRENTICE", minXp: 2500, color: "#38bdf8" },
+    { name: "ELITE", minXp: 10000, color: "#22c55e" },
+    { name: "MASTER", minXp: 25000, color: "#a855f7" },
+    { name: "GRANDMASTER", minXp: 50000, color: "#ff0055" }
+];
 
+let currentLang = 'en';
 const beepSound = new Audio('beep.mp3');
 
-next_btn.onclick = () => {
-    girish_menu.classList.add('activeGirish');
-    duzetme_menu.classList.add('activeDuzetme');
+function setLanguage(lang) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active-lang'));
+    document.getElementById(`btn-${lang}`).classList.add('active-lang');
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.innerText = translations[lang][el.getAttribute('data-i18n')]; });
+    localStorage.setItem('preferredLang', lang);
+}
+
+function renderXpAndRank() {
+    const xp = parseInt(localStorage.getItem('userXp')) || 0;
+    let currentRank = RANKS[0], nextRank = RANKS[1];
+    for (let i = RANKS.length - 1; i >= 0; i--) { 
+        if (xp >= RANKS[i].minXp) { 
+            currentRank = RANKS[i]; 
+            nextRank = RANKS[i+1] || { name: "MAX", minXp: xp }; 
+            break; 
+        } 
+    }
+    const rD = document.getElementById('rankDisplay'); 
+    rD.innerText = currentRank.name; 
+    rD.style.color = currentRank.color; 
+    rD.style.borderColor = currentRank.color;
+    document.getElementById('currentXpDisplay').innerText = xp; 
+    document.getElementById('nextRankXp').innerText = nextRank.minXp;
+    let prog = ((xp - currentRank.minXp) / (nextRank.minXp - currentRank.minXp)) * 100;
+    document.getElementById('xpBarInner').style.width = (nextRank.name === "MAX" ? 100 : prog) + "%";
+}
+
+function updateStats(isCorrect) {
+    let total = (parseInt(localStorage.getItem('totalAttempts')) || 0) + 1;
+    let correct = (parseInt(localStorage.getItem('correctAttempts')) || 0) + (isCorrect ? 1 : 0);
+    localStorage.setItem('totalAttempts', total);
+    localStorage.setItem('correctAttempts', correct);
+    
+    if (isCorrect) {
+        let xp = parseInt(localStorage.getItem('userXp')) || 0;
+        const d = parseInt(document.querySelector('.userBelgi').value) || 1;
+        const i = parseFloat(document.querySelector('.userWagty').value) || 1;
+        const q = parseInt(document.querySelector('.userMukdary').value) || 10;
+        xp += Math.round((d * q * 10) / i); 
+        localStorage.setItem('userXp', xp);
+        renderXpAndRank();
+    }
+
+    document.getElementById('accuracyDisplay').innerText = Math.round((correct / total) * 100);
+    const today = new Date().toDateString();
+    const lastDate = localStorage.getItem('lastPlayedDate');
+    let streak = parseInt(localStorage.getItem('dailyStreak')) || 0;
+    if (lastDate !== today) {
+        const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+        streak = (lastDate === yesterday.toDateString()) ? streak + 1 : 1;
+        localStorage.setItem('dailyStreak', streak);
+        localStorage.setItem('lastPlayedDate', today);
+    }
+    document.getElementById('streakDisplay').innerText = streak;
+}
+
+window.onload = () => {
+    document.getElementById('highScoreDisplay').innerText = localStorage.getItem('arithmeticHighScore') || 0;
+    let total = parseInt(localStorage.getItem('totalAttempts')) || 0;
+    let correct = parseInt(localStorage.getItem('correctAttempts')) || 0;
+    document.getElementById('accuracyDisplay').innerText = total > 0 ? Math.round((correct / total) * 100) : 0;
+    document.getElementById('streakDisplay').innerText = localStorage.getItem('dailyStreak') || 0;
+    renderXpAndRank();
+    setLanguage(localStorage.getItem('preferredLang') || 'en');
 };
 
-start_btn.onclick = () => {
-    dogry_jogap = 0;
-    nacenji_sorag = 0;
+document.getElementById('sidebarToggle').onclick = (e) => { e.stopPropagation(); document.getElementById('sidebar').classList.toggle('active'); };
+document.addEventListener('click', (e) => { if (!document.getElementById('sidebar').contains(e.target) && !document.getElementById('sidebarToggle').contains(e.target)) document.getElementById('sidebar').classList.remove('active'); });
 
-    let user_belgi = duzetme_menu.querySelector('.userBelgi').value;
-    let user_wagty = duzetme_menu.querySelector('.userWagty').value;
-    let user_mukdary = duzetme_menu.querySelector('.userMukdary').value;
+document.querySelector('.girish_menu .next_btn').onclick = () => { document.querySelector('.girish_menu').classList.remove('activeGirish'); document.querySelector('.duzetme').classList.add('activeDuzetme'); };
 
-    duzetme_menu.classList.remove('activeDuzetme');
+document.querySelector('.start-btn').onclick = () => {
+    let dogry_jogap = 0, nacenji_sorag = 0;
+    const belgi = parseInt(document.querySelector('.userBelgi').value) || 1, wagty = parseFloat(document.querySelector('.userWagty').value) || 1, mukdary = parseInt(document.querySelector('.userMukdary').value) || 10;
+    document.querySelector('.duzetme').classList.remove('activeDuzetme');
+    const oyun_menu = document.querySelector('.oyun');
     oyun_menu.classList.add('activeOyun');
-
-    sidebar.classList.remove('active');
-    sidebarToggle.classList.remove('active');
-    sidebarToggle.style.display = 'none';
-
-    myTime(user_belgi, user_wagty, user_mukdary);
+    oyun_menu.innerHTML = `<div class="progress-container"><div class="progress-bar" id="pBar"></div></div><div class="oyun_san"></div>`;
+    const min = Math.pow(10, belgi - 1), max = Math.pow(10, belgi) - 1;
+    let gameInterval = setInterval(() => {
+        if (nacenji_sorag < mukdary) {
+            nacenji_sorag++; let num = Math.floor(Math.random() * (max - min + 1)) + min; dogry_jogap += num;
+            document.querySelector('.oyun_san').innerHTML = `<span>${num}</span>`;
+            const pBar = document.getElementById('pBar'); pBar.style.transition = 'none'; pBar.style.width = '100%';
+            setTimeout(() => { pBar.style.transition = `width ${wagty}s linear`; pBar.style.width = '0%'; }, 50);
+            beepSound.currentTime = 0; beepSound.play().catch(()=>{}); 
+        } else { clearInterval(gameInterval); oyun_menu.classList.remove('activeOyun'); document.querySelector('.netije_box').classList.add('activeNetije'); window.currentAnswer = dogry_jogap; }
+    }, 1000 * wagty);
 };
 
-function myTime(user_belgi, user_wagty, user_mukdary) {
-    if (timeCount) {
-        clearInterval(timeCount);
-    }
-
-    timeCount = setInterval(() => {
-        if (nacenji_sorag < user_mukdary) {
-            nacenji_sorag++;
-            let gorkeziji_san;
-            gorkeziji_san = Math.random();
-            gorkeziji_san = gorkeziji_san * 9 + 1;
-            gorkeziji_san = gorkeziji_san * 10 ** (user_belgi - 1);
-            gorkeziji_san = Math.floor(gorkeziji_san);
-
-            dogry_jogap += gorkeziji_san;
-
-            let oyun_san = oyun_menu.querySelector('.oyun_san');
-            let b = '<span>' + gorkeziji_san + '</span>';
-            oyun_san.innerHTML = b;
-
-            beepSound.play();
-            beepSound.currentTime = 0;
-
-        } else {
-            clearInterval(timeCount);
-            oyun_menu.classList.remove('activeOyun');
-            netije_box.classList.add('activeNetije');
-            sidebarToggle.style.display = 'flex';
-            netije_box.querySelector('.netije_input').value = '';
-            netije_box.querySelector('.dogry_netije').classList.remove('activeNetije');
-            netije_box.querySelector('.btnAct').classList.remove('actt');
-            body.classList.remove('flash-green', 'flash-red', 'flash-gray');
-            document.querySelector('.reset').classList.remove('act');
-        }
-    }, 1000 * user_wagty);
-}
-
-let netije_btn = netije_box.querySelector('.netije_barla button');
-
-netije_btn.onclick = () => {
-    const netije_input_element = netije_box.querySelector('.netije_input');
-    const user_netije = netije_input_element.value;
-
-    let c = netije_box.querySelector('.dogry_netije');
-    c.classList.add('activeNetije');
-
-    body.classList.remove('flash-green', 'flash-red', 'flash-gray');
-
-    if (user_netije.trim() === '') {
-        let d = '<span>Jogap giriziň!</span>';
-        c.innerHTML = d;
-        c.style.color = '#000';
-        c.style.fontSize = '24px';
-        c.style.marginTop = '-10px'
-        body.classList.add('flash-gray');
-        document.querySelector('.reset').classList.remove('act');
-    } else if (parseInt(user_netije) === dogry_jogap) {
-        let d = '<span>Dogry bildiňiz! Jogap: ' + dogry_jogap + '</span>';
-        c.innerHTML = d;
-        c.style.color = '#00FF1E';
-        c.style.fontSize = '30px';
-        c.style.marginTop = '50px';
-        netije_btn.classList.add('actt');
-        body.classList.add('flash-green');
-
-        const reset_button = document.querySelector('.reset');
-        reset_button.classList.add('act');
-    } else {
-        let d = '<span>Ýalňyş. Dogry jogap: ' + dogry_jogap + '</span>';
-        c.innerHTML = d;
-        c.style.color = 'red';
-        c.style.fontSize = '30px';
-        c.style.marginTop = '50px'
-        body.classList.add('flash-red');
-
-        netije_btn.classList.add('actt');
-
-        const reset_button = document.querySelector('.reset');
-        reset_button.classList.add('act');
-    }
+document.querySelector('.btnAct').onclick = () => {
+    const inputField = document.querySelector('.netije_input');
+    if (!inputField.value.trim()) { inputField.classList.add('shake'); setTimeout(() => inputField.classList.remove('shake'), 400); return; }
+    const isCorrect = parseInt(inputField.value) === window.currentAnswer;
+    updateStats(isCorrect);
+    const feedback = document.querySelector('.dogry_netije'); feedback.classList.add('activeNetije');
+    feedback.innerHTML = `<span style="color:${isCorrect ? '#00FF1E' : '#ff3e3e'}">${isCorrect ? translations[currentLang].success : translations[currentLang].error}: ${window.currentAnswer}</span>`;
+    if (isCorrect && window.currentAnswer > (parseInt(localStorage.getItem('arithmeticHighScore')) || 0)) { localStorage.setItem('arithmeticHighScore', window.currentAnswer); document.getElementById('highScoreDisplay').innerText = window.currentAnswer; }
+    document.querySelector('.btnAct').style.display = 'none'; document.querySelector('.reset').style.display = 'block';
 };
-
-function resetGame() {
-    clearInterval(timeCount);
-
-    dogry_jogap = 0;
-    nacenji_sorag = 0;
-
-    // This line should hide the entire girish_menu, including the logo and button
-    girish_menu.classList.add('activeGirish');
-    duzetme_menu.classList.add('activeDuzetme');
-    oyun_menu.classList.remove('activeOyun');
-    netije_box.classList.remove('activeNetije');
-
-    oyun_menu.querySelector('.oyun_san').innerHTML = '';
-    netije_box.querySelector('.netije_input').value = '';
-    netije_box.querySelector('.dogry_netije').innerHTML = '';
-
-    netije_box.querySelector('.btnAct').classList.remove('actt');
-    document.querySelector('.reset').classList.remove('act');
-    netije_box.querySelector('.dogry_netije').classList.remove('activeNetije');
-
-    body.classList.remove('flash-green', 'flash-red', 'flash-gray');
-
-    duzetme_menu.querySelector('.userBelgi').value = "1";
-    duzetme_menu.querySelector('.userWagty').value = "1";
-    duzetme_menu.querySelector('.userMukdary').value = "10";
-
-    sidebarToggle.style.display = 'flex';
-}
-
-const resetButtonElement = document.querySelector('.netije_box .reset');
-if (resetButtonElement) {
-    resetButtonElement.onclick = resetGame;
-}
-
-sidebarToggle.addEventListener('click', () => {
-    sidebar.classList.toggle('active');
-    sidebarToggle.classList.toggle('active');
-});
+function resetGame() { window.location.reload(); }
